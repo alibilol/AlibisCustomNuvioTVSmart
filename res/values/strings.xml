@@ -357,6 +357,8 @@
     <string name="licenses_attributions_trakt_body">Nuvio connects to Trakt for account authentication, watched history, progress sync, library data, ratings, lists, and comments. Nuvio is not affiliated with or endorsed by Trakt.</string>
     <string name="licenses_attributions_mdblist_title">MDBList</string>
     <string name="licenses_attributions_mdblist_body">Nuvio uses MDBList for ratings, watched history and playback tracking. Nuvio is not affiliated with or endorsed by MDBList.</string>
+    <string name="licenses_attributions_tvmaze_title">TVmaze</string>
+    <string name="licenses_attributions_tvmaze_body">Nuvio uses the TVmaze API for streaming episode release dates. TVmaze data is licensed under CC BY-SA. Nuvio is not affiliated with or endorsed by TVmaze.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Nuvio uses the IntroDB API for community-provided intro, recap, credits, and preview timestamps used by skip controls. Nuvio is not affiliated with or endorsed by IntroDB.</string>
     <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
@@ -872,6 +874,8 @@
     <string name="layout_use_episode_thumbnails_cw_sub">Use episode thumbnails as default image. When disabled, uses backdrop.</string>
     <string name="layout_blur_unwatched">Blur Unwatched Episodes</string>
     <string name="layout_blur_unwatched_sub">Blur episode thumbnails until watched to avoid spoilers.</string>
+    <string name="layout_streaming_release_dates">Streaming Release Dates</string>
+    <string name="layout_streaming_release_dates_sub">Use TVmaze to show when episodes release on streaming services, which can be earlier than the TV broadcast date.</string>
     <string name="layout_blur_cw_next_up">Blur Unwatched in Continue Watching</string>
     <string name="layout_blur_cw_next_up_sub">Blur unwatched episode thumbnails in Continue Watching to avoid spoilers.</string>
     <string name="layout_next_up_furthest_episode">Up Next From Furthest Episode</string>

@@ -304,6 +304,16 @@ export function renderLayoutMarkup(model) {
               subtitle: t("settings.layout.blurUnwatched.subtitle"),
               checked: Boolean(model.layout.blurUnwatchedEpisodes)
             })}
+            ${this.renderToggleRow({
+              focusKey: "layout:detail:streamingReleaseDates",
+              title: t("layout_streaming_release_dates", {}, "Streaming Release Dates"),
+              subtitle: t(
+                "layout_streaming_release_dates_sub",
+                {},
+                "Use TVmaze to show when episodes release on streaming services, which can be earlier than the TV broadcast date."
+              ),
+              checked: model.layout.streamingReleaseDatesEnabled !== false
+            })}
             ${this.renderActionRow({
               focusKey: "layout:detail:episodeRatings",
               title: t("layout_episode_ratings", {}, "Episode Ratings"),

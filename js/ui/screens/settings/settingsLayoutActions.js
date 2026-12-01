@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 import { HomeCatalogSettingsSyncService } from "../../../core/profile/homeCatalogSettingsSyncService.js";
+import { metaRepository } from "../../../data/repository/metaRepository.js";
 
 export function registerLayoutActions(model) {
   const { HomeCatalogStore, LayoutPreferences, PlayerSettingsStore, HOME_LAYOUT_OPTIONS, t } = internals;
@@ -340,6 +341,13 @@ export function registerLayoutActions(model) {
     LayoutPreferences.set({
       blurUnwatchedEpisodes: !LayoutPreferences.get().blurUnwatchedEpisodes
     });
+  });
+  this.actionMap.set("layout:detail:streamingReleaseDates", () => {
+    LayoutPreferences.set({
+      streamingReleaseDatesEnabled: LayoutPreferences.get().streamingReleaseDatesEnabled === false
+    });
+    // Cached meta still carries the previous release dates.
+    metaRepository.clearCache();
   });
   this.actionMap.set("layout:detail:episodeRatings", () => {
     const options = [

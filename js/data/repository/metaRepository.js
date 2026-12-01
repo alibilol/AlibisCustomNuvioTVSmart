@@ -4,6 +4,7 @@ import { addonRepository } from "./addonRepository.js";
 import { MetaApi } from "../remote/api/metaApi.js";
 import { normalizeTmdbLogoUrl } from "../../core/tmdb/tmdbImageUrl.js";
 import { BoundedCache } from "../../core/util/boundedCache.js";
+import { applyStreamingReleaseDates } from "../../core/tvmaze/tvmazeReleaseDateService.js";
 
 const INSTALLED_ADDONS_WAIT_MS = 750;
 // Android keeps 32 entries per meta cache; each title is stored under its
@@ -101,7 +102,8 @@ class MetaRepository {
         return result;
       }
 
-      const meta = this.mapMeta(result.data?.meta || null);
+      const mapped = this.mapMeta(result.data?.meta || null);
+      const meta = mapped ? await applyStreamingReleaseDates(mapped, normalizedId) : null;
       if (!meta) {
         return { status: "error", message: "Meta not found", code: 404 };
       }

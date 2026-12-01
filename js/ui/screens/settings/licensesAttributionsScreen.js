@@ -17,6 +17,7 @@ const SECTIONS = [
       ["torbox", "https://torbox.app"],
       ["mdblist", "https://mdblist.com"],
       ["introdb", "https://introdb.app/"],
+      ["tvmaze", "https://www.tvmaze.com/api"],
       ["imdb", "https://developer.imdb.com/non-commercial-datasets/"]
     ]
   },
