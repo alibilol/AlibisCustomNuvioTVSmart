@@ -1,0 +1,104 @@
+name: Smart TV Test Build
+
+# Personal, on-demand test build of the webOS/Tizen app. Start it from the Actions tab (Run workflow)
+# and choose the branch. Each run:
+#   - publishes the built web app as a zip on the repository's Releases page
+#     ("Test build: <branch>"), replaced by each new build, and
+#   - when run on main, updates the browser test page on GitHub Pages, where the app can be tried
+#     in a desktop browser (arrow keys + Enter act as the remote).
+# Not for upstream.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smart-test-build-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build web app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload site for Pages
+        if: ${{ github.ref_name == 'main' }}
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Zip web app
+        run: (cd dist && zip -qr "$GITHUB_WORKSPACE/NuvioTVSmart-test-web.zip" .)
+
+      - name: Keep zip for publishing
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-zip
+          path: NuvioTVSmart-test-web.zip
+          retention-days: 3
+
+  pages:
+    name: Update browser test page
+    needs: build
+    if: ${{ github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    name: Publish to Releases
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Collect zip
+        uses: actions/download-artifact@v5
+        with:
+          name: web-zip
+          path: dist
+
+      - name: Replace the branch's test-build release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag="test-build-${BRANCH//\//-}"
+          gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
+          notes=$(printf '%s\n' \
+            "Test build of \`$BRANCH\` at ${GITHUB_SHA:0:7}." \
+            "" \
+            "- Built main is also live at https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/ (browser test page)." \
+            "- The zip is the built web app; serve it over HTTP (e.g. \`npx serve\`) to run it locally.")
+          gh release create "$tag" dist/* \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Test build: $BRANCH" \
+            --notes "$notes"
