@@ -1,0 +1,97 @@
+name: Personal Release (Alibi's Nuvio)
+
+# Builds installable TV packages titled "Alibi's Nuvio": an LG webOS .ipk and an unsigned Samsung
+# Tizen .wgt (signed at install time, e.g. by the Nuvio TV Installer), using NuvioMedia's own
+# packaging scripts. Only the displayed title changes; the app IDs stay Nuvio's, so on a TV these
+# replace the official Nuvio app rather than installing next to it. Start it from the Actions tab
+# (Run workflow) and choose the branch. Each run adds a release to the Releases page.
+# Not for upstream.
+#
+# Optional repository secret: LOCAL_PROPERTIES_BASE64 (account settings); without it the app works
+# but cannot sign in.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: webOS and Tizen packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Account settings
+        env:
+          LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+        run: |
+          if [[ -n "${LOCAL_PROPERTIES_BASE64}" ]]; then
+            printf '%s' "${LOCAL_PROPERTIES_BASE64}" | base64 --decode > local.properties
+            echo "NUVIO_REQUIRE_LOCAL_PROPERTIES=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Name the app "Alibi's Nuvio"
+        run: |
+          set -euo pipefail
+          sed -i -E 's/"title":[[:space:]]*"Nuvio TV"/"title": "Alibi'"'"'s Nuvio"/' appinfo.json
+          sed -i -E 's/^const appName = "Nuvio TV";/const appName = "Alibi'"'"'s Nuvio";/' scripts/package-tizen.mjs
+          grep -q "\"title\": \"Alibi's Nuvio\"" appinfo.json
+          grep -q "const appName = \"Alibi's Nuvio\";" scripts/package-tizen.mjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Package webOS IPK
+        run: npm run package:webos
+
+      - name: Package unsigned Tizen WGT
+        env:
+          TIZEN_INCLUDE_ENGINEFS_SERVICE: "1"
+        run: npm run package:tizen
+
+      - name: Collect packages
+        id: collect
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./appinfo.json').version")"
+          mkdir -p dist-release
+          set -- space.nuvio.webos_*_all.ipk
+          [[ -e "$1" ]] || { echo "webOS package was not created" >&2; exit 1; }
+          mv "$1" "dist-release/AlibisNuvio-webOS-${version}.ipk"
+          set -- NuvioTV001_*.wgt
+          [[ -e "$1" ]] || { echo "Tizen package was not created" >&2; exit 1; }
+          mv "$1" "dist-release/AlibisNuvio-Tizen-${version}.wgt"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          ls -la dist-release
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          VERSION: ${{ steps.collect.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="alibis-nuvio-smarttv-v${VERSION}-${GITHUB_RUN_NUMBER}"
+          notes=$(printf '%s\n' \
+            "Alibi's Nuvio for LG webOS and Samsung Tizen ${VERSION}, built from \`$BRANCH\` at ${GITHUB_SHA:0:7}." \
+            "" \
+            "- **webOS (.ipk):** install on an LG TV in Developer Mode (e.g. with webOS Dev Manager or ares-install)." \
+            "- **Tizen (.wgt):** unsigned; it must be signed for your TV when installing (e.g. with the Nuvio TV Installer or Tizen Studio)." \
+            "" \
+            "These use the official Nuvio app IDs, so they replace an installed official Nuvio TV app rather than installing alongside it.")
+          gh release create "$tag" dist-release/* \
+            --target "$GITHUB_SHA" \
+            --title "Alibi's Nuvio Smart TV ${VERSION} (build ${GITHUB_RUN_NUMBER}, ${BRANCH})" \
+            --notes "$notes"
