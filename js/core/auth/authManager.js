@@ -7,6 +7,7 @@ import { resetSyncBackoff } from "../sync/syncBackoffPolicy.js";
 import { PluginCodeStore } from "../../data/local/pluginCodeStore.js";
 import { HomeCatalogSnapshotStore } from "../../data/local/homeCatalogSnapshotStore.js";
 import { ServerConfigurationStore } from "../../data/local/serverConfigurationStore.js";
+import { loginEmailFor } from "../server/serverConfiguration.js";
 import {
   notifySessionTeardownHandlers,
   waitForPendingSessionRequests
@@ -372,7 +373,7 @@ class AuthManagerClass {
         "Content-Type": "application/json",
         apikey: key
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: loginEmailFor(ServerConfigurationStore.getActive(), email), password }),
       signal: this.getSessionSignal()
     });
 

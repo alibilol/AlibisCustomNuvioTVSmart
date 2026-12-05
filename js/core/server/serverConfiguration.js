@@ -16,6 +16,14 @@ export function parseServerUrl(value) {
   }
 }
 
+// Custom servers accept a plain username: "alibi" signs in as "alibi@<server host>".
+export function loginEmailFor(configuration, input) {
+  const login = String(input || "").trim();
+  if (!configuration?.isCustom || !login || login.includes("@")) return login;
+  const host = parseServerUrl(configuration.backendUrl)?.hostname?.toLowerCase();
+  return host ? `${login.toLowerCase()}@${host}` : login;
+}
+
 export function isPrivateHostname(hostname = "") {
   const host = String(hostname)
     .toLowerCase()

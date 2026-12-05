@@ -170,7 +170,7 @@ export function createAuthQrSignInScreenMethods01() {
             <form id="auth-email-form" class="qr-email-form" novalidate>
               <label class="qr-input-label" for="auth-email-input">${escapeHtml(I18n.t("auth.email.emailLabel"))}</label>
               <input id="auth-email-input" class="qr-auth-input focusable" data-action="email-input"
-                     type="email" autocomplete="username" autocapitalize="none" spellcheck="false"
+                     type="text" autocomplete="username" autocapitalize="none" spellcheck="false"
                      dir="ltr"
                      placeholder="${escapeHtml(I18n.t("auth.email.placeholder"))}"
                      value="${escapeHtml(this.email)}" />
