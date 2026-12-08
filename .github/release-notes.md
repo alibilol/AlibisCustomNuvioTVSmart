@@ -11,3 +11,10 @@ Alibi's Nuvio for LG and Samsung smart TVs is a private version of the Nuvio str
 
 - It replaces the official Nuvio TV app if you have it installed, because it uses the same app ID.
 - Your library, watch history, addons and settings are kept on Alibi's server and sync to your other devices that use Alibi's Nuvio.
+
+## Download links
+
+These links always download the newest version, so you can bookmark or share them:
+
+- LG TVs (webOS): https://github.com/alibilol/AlibisCustomNuvioTVSmart/releases/latest/download/AlibisNuvio-webOS.ipk
+- Samsung TVs (Tizen): https://github.com/alibilol/AlibisCustomNuvioTVSmart/releases/latest/download/AlibisNuvio-Tizen.wgt
