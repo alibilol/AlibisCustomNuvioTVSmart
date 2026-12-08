@@ -68,10 +68,10 @@ jobs:
           mkdir -p dist-release
           set -- space.nuvio.webos_*_all.ipk
           [[ -e "$1" ]] || { echo "webOS package was not created" >&2; exit 1; }
-          mv "$1" "dist-release/AlibisNuvio-webOS-${version}.ipk"
+          mv "$1" "dist-release/AlibisNuvio-webOS.ipk"
           set -- NuvioTV001_*.wgt
           [[ -e "$1" ]] || { echo "Tizen package was not created" >&2; exit 1; }
-          mv "$1" "dist-release/AlibisNuvio-Tizen-${version}.wgt"
+          mv "$1" "dist-release/AlibisNuvio-Tizen.wgt"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           ls -la dist-release
 
