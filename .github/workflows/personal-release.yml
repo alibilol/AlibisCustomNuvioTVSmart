@@ -91,7 +91,9 @@ jobs:
             "- **Tizen (.wgt):** unsigned; it must be signed for your TV when installing (e.g. with the Nuvio TV Installer or Tizen Studio)." \
             "" \
             "These use the official Nuvio app IDs, so they replace an installed official Nuvio TV app rather than installing alongside it.")
-          gh release create "$tag" dist-release/* \
+          gh release create "$tag" \
+            "dist-release/AlibisNuvio-webOS.ipk#AlibisNuvio-webOS.ipk - LG TVs (webOS, Developer Mode)" \
+            "dist-release/AlibisNuvio-Tizen.wgt#AlibisNuvio-Tizen.wgt - Samsung TVs (Tizen, must be signed for your TV)" \
             --target "$GITHUB_SHA" \
             --title "Alibi's Nuvio Smart TV ${VERSION} (build ${GITHUB_RUN_NUMBER}, ${BRANCH})" \
             --notes "$notes"
